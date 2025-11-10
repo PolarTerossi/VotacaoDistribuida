@@ -1,0 +1,17 @@
+# Compiled Java class files
+*.class
+bin/
+
+# IDE specific ignores
+.vscode/
+.idea/
+*.iml
+
+# Build output
+out/
+build/
+target/
+
+# Log files
+*.log
+hs_err_pid* 
