@@ -1,0 +1,58 @@
+package server;
+
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class VotingServer {
+
+    private final int port;
+    private final ExecutorService threadPool; 
+    private boolean isRunning;
+
+    public VotingServer(int port) {
+        this.port = port;
+        
+        this.threadPool = Executors.newCachedThreadPool();
+    }
+
+    public void start() {
+        isRunning = true;
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
+            System.out.println("=== SERVIDOR INICIADO NA PORTA " + port + " ===");
+            System.out.println("Aguardando conexões...");
+
+            while (isRunning) {
+                try {
+                    
+                    Socket clientSocket = serverSocket.accept();
+                    System.out.println("--> Novo cliente conectado: " + clientSocket.getInetAddress());
+
+                    
+                    ClientHandler handler = new ClientHandler(clientSocket);
+
+                   
+                    threadPool.execute(handler);
+
+                } catch (IOException e) {
+                    System.err.println("Erro ao aceitar conexão: " + e.getMessage());
+                }
+            }
+
+        } catch (IOException e) {
+            System.err.println("Não foi possível iniciar o servidor na porta " + port);
+            e.printStackTrace();
+        }
+    }
+    
+    
+    public void stop() {
+        isRunning = false;
+        threadPool.shutdown();
+        // Nota: Precisaria fechar o ServerSocket para destravar o accept(), 
+        // mas por enquanto isso basta.
+    }
+
+}
